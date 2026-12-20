@@ -44,7 +44,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::af
 .temp{display:flex;align-items:baseline;gap:12px;margin:16px 0 0}.temp b{font-family:var(--mono);font-size:88px;font-weight:400;line-height:.95;letter-spacing:-.05em}.temp span{font-size:24px;font-weight:700;letter-spacing:-.02em}.temp em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:14px;color:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:4px}.chips span{font-size:12px;padding:5px 8px;border:1px solid var(--bd);color:var(--sub)}.chips .ac{border-color:var(--ac);color:var(--ac);font-weight:600}.chips .on{border-color:var(--ln);color:var(--tx);font-weight:600}
 h2{display:flex;justify-content:space-between}
-.pick{display:flex;flex-direction:column;gap:14px;margin-top:16px}.pc{display:flex;align-items:center;gap:14px}.big{width:52px;height:52px;flex-shrink:0;box-shadow:inset 0 0 0 1px var(--sw)}.pc .l{min-width:0}.pn{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.pick{display:flex;flex-direction:column;gap:14px;margin-top:16px}.pc{display:flex;align-items:center;gap:14px}.big{width:52px;height:52px;flex-shrink:0;box-shadow:inset 0 0 0 1px var(--sw)}img.big{object-fit:cover;background:#fff}.th{width:36px;height:36px;object-fit:cover;flex-shrink:0;background:#fff;border-radius:2px}.pc .l{min-width:0}.pn{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
 .note{margin-top:16px;padding:10px 12px;background:var(--card);border-left:2px solid var(--ln);font-size:13px}
 .hs{display:flex;gap:6px;overflow-x:auto;margin:8px -20px 0;padding:0 20px 4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs button{white-space:nowrap;flex-shrink:0;padding:8px 12px;font-size:14px}
 .dim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10}
@@ -73,7 +73,11 @@ const DEF=[['화이트 반팔','top','tee','white'],['차콜 하프집업 니트
 const KEY='codi_wardrobe_v1';
 let W;try{W=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(W))W=DEF.map((d,i)=>({id:'d'+i,name:d[0],cat:d[1],kind:d[2],color:d[3]}));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W));return true}catch(e){return false}};
+// 옷 사진: 긴 변 200px JPEG로 줄여 옷 데이터에 같이 저장 (한 장 10~20KB)
+function thumb(src){const s=Math.min(1,200/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*s);c.height=Math.round(src.height*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
+function loadImg(f,cb){const img=new Image();img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);cb(cv)};img.onerror=()=>cb(null);img.src=URL.createObjectURL(f)}
+const pic=(x,cls)=>x&&x.img?`<img class="${cls}" src="${x.img}" alt="">`:`<span class="${cls==='big'?'big':'d'}" style="background:${(P[x&&x.color]||P.white)[1]}"></span>`;
 try{if(!localStorage.getItem('codi_first'))localStorage.setItem('codi_first',Date.now())}catch(e){}
 const bkDue=()=>{const b=+localStorage.getItem('codi_bk_at'),f=+localStorage.getItem('codi_first')||Date.now();return b?Date.now()-b>30*864e5:Date.now()-f>7*864e5};
 // 블랙 트랙 팬츠는 블랙 나일론 투턱 테이핑 팬츠와 같은 바지였음
@@ -196,7 +200,7 @@ function newCombos(it){const nw={...it,id:'__new',name:'이 옷'};W.push(nw);con
 try{for(let tr=0;tr<7;tr++)for(const r of combos(tr,'auto')){if(r.q<1)continue;const acc=it.cat==='acc'?accFor(r,tr):[];
 if(![r.o,r.t,r.b,r.sh,...acc].some(x=>x&&x.id==='__new'))continue;days.add(tr);const k=r.t.id+','+r.b.id;if(found.some(f=>f.k===k))continue;found.push({k,r,tr})}}
 finally{W=W.filter(x=>x.id!=='__new')}found.sort((a,b)=>b.r.q-a.r.q);return{n:found.length,days:[...days].sort(),top:found.slice(0,3)}}
-const row=(l,x)=>x?`<div class="pc"><span class="big" style="background:${(P[x.color]||P.white)[1]}"></span><div><div class="l">${l}</div><div class="pn">${esc(x.name)}</div></div></div>`:'';
+const row=(l,x)=>x?`<div class="pc">${pic(x,'big')}<div><div class="l">${l}</div><div class="pn">${esc(x.name)}</div></div></div>`:'';
 function vToday(){const t=effTemp(),tr=tier(t),w=st.wx,tm=st.day==='tomorrow';
 const bots=W.filter(x=>x.cat==='bottom'),os=outfits(),i=Math.min(st.idx||0,Math.max(os.length-1,0)),r=os[i];
 const now=new Date(),dd=tm?new Date(now.getTime()+864e5):now,dn='일월화수목금토'[dd.getDay()];
@@ -244,6 +248,10 @@ ${x.cat==='outer'?`<div><div class="s">아우터 종류</div>${sel('sub',SUB,x.s
 ${FITL[x.cat]?`<div><div class="s">핏</div>${sel('fit',FITL[x.cat],x.fit)}</div>`:''}
 <div><div class="s">분위기</div>${sel('mood',MOOD,x.mood)}</div>
 ${x.cat==='bottom'?`<div><div class="s">실측 총장 (cm)</div><input data-ef="len" type="number" inputmode="decimal" value="${x.len??''}"></div>`:''}</div>
+<div class="s" style="margin:4px 0">사진 (무신사 캡처나 직접 찍은 사진)</div>
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">${x.img?`<img src="${x.img}" style="width:64px;height:64px;object-fit:cover;background:#fff" alt="">`:''}
+<label class="ckup" style="flex:1;margin:0"><input type="file" accept="image/*" id="edimg" hidden>${x.img?'사진 바꾸기':'사진 넣기'}</label>${x.img?'<button id="edimgx">빼기</button>':''}</div>
+${st.imgColor&&st.imgColor!==x.color?`<div class="s" style="margin-bottom:8px">사진에서 읽은 색: ${dot(st.imgColor)} <b>${P[st.imgColor][0]}</b> · <button class="lk" data-ec="${st.imgColor}" style="display:inline;padding:0">이 색으로 바꾸기</button></div>`:''}
 <div class="s" style="margin:4px 0">색</div><div class="sw">${Object.keys(P).map(k=>`<button data-ec="${k}" class="${k===x.color?'on':''}">${dot(k)}${P[k][0]}</button>`).join('')}</div>
 <button id="edok" class="pri" style="width:100%;justify-content:center;margin-top:8px">확인 완료</button></div>`}
 function vCloset(){const kinds=K[st.newCat];
@@ -252,24 +260,27 @@ document.getElementById('v-closet').innerHTML=`<h1>옷장</h1>
 <select id="ct">${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${k===st.newCat?'selected':''}>${v}</option>`).join('')}</select>
 <select id="kd">${Object.entries(kinds).map(([k,v])=>`<option value="${k}" ${st.newMeta&&st.newMeta.kind===k?'selected':''}>${v}</option>`).join('')}</select>
 <div class="sw">${Object.entries(P).map(([k,v])=>`<button data-c="${k}" class="${k===st.newColor?'on':''}">${dot(k)}${v[0]}</button>`).join('')}</div>
-<div class="err">${st.err}</div><button id="add" class="pri" style="width:100%;justify-content:center">추가하기</button></div>
+${st.newImg?`<div class="s" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><img src="${st.newImg}" style="width:48px;height:48px;object-fit:cover;background:#fff" alt="">쇼핑 탭 캡처가 사진으로 같이 들어가요</div>`:''}<div class="err">${st.err}</div><button id="add" class="pri" style="width:100%;justify-content:center">추가하기</button></div>
 ${(()=>{const T=ymd(new Date()),first=LOG.map(l=>l.d).sort()[0];if(!first||dgap(T,first)<21)return'';const idle=W.filter(x=>x.cat!=='acc'&&(!lastWorn(x.id)||dgap(T,lastWorn(x.id))>21));
 return idle.length?`<div class="note"><b>3주 넘게 안 입은 옷</b> · ${idle.map(x=>esc(x.name)).join(', ')}</div>`:''})()}
 ${NOPE.length?`<div class="s" style="margin-top:8px">'별로' 누른 조합 ${NOPE.length}개는 거의 추천하지 않아요 · <button class="lk" id="nopeclr" style="display:inline;padding:0">다시 추천받기</button></div>`:''}
 ${W.some(x=>x.auto)?`<div class="note">핏·분위기·아우터 종류를 옷 이름을 보고 채워 뒀어요. <b>확인 필요</b> 표시된 옷만 '수정'에서 한 번 봐 주세요. 바지는 실측 총장을 넣으면 기장도 봐 드려요.</div>`:''}
-${Object.entries(CAT).map(([c,v])=>`<h2>${v}</h2>${c==='acc'?'<div class="s" style="padding-top:8px">코디마다 1~2개만 골라 드려요. 목도리·비니는 추운 날만 나와요</div>':''}${W.filter(x=>x.cat===c).map(x=>`<div class="it">${dot(x.color)}<span class="nm">${esc(x.name)}<br><span class="s">${metaTxt(x)}${x.auto?' · <b style="color:var(--ac)">확인 필요</b>':''}</span></span><button class="x" data-ed="${x.id}">${st.edit===x.id?'닫기':'수정'}</button><button class="x" data-del="${x.id}">삭제</button></div>${st.edit===x.id?editHTML(x):''}`).join('')||'<div class="s">비어 있어요</div>'}`).join('')}
+${Object.entries(CAT).map(([c,v])=>`<h2>${v}</h2>${c==='acc'?'<div class="s" style="padding-top:8px">코디마다 1~2개만 골라 드려요. 목도리·비니는 추운 날만 나와요</div>':''}${W.filter(x=>x.cat===c).map(x=>`<div class="it">${x.img?pic(x,'th'):dot(x.color)}<span class="nm">${esc(x.name)}<br><span class="s">${metaTxt(x)}${x.auto?' · <b style="color:var(--ac)">확인 필요</b>':''}</span></span><button class="x" data-ed="${x.id}">${st.edit===x.id?'닫기':'수정'}</button><button class="x" data-del="${x.id}">삭제</button></div>${st.edit===x.id?editHTML(x):''}`).join('')||'<div class="s">비어 있어요</div>'}`).join('')}
 <div class="row"><button id="rs" style="justify-content:center">처음 옷장으로 되돌리기</button></div>
 <h2>백업</h2><div class="c"><div class="s" style="margin-bottom:8px">${localStorage.getItem('codi_bk_at')?'마지막 백업: '+new Date(+localStorage.getItem('codi_bk_at')).toLocaleDateString('ko-KR')+' · ':'아직 백업한 적 없어요 · '}옷장과 신체 치수는 이 폰에만 저장돼요. 폰을 바꿀 땐 백업 파일을 만들어 카톡 나에게 보내기나 iCloud Drive에 두고, 새 폰에서 불러오세요.</div>
 <button id="bk" style="width:100%;justify-content:center;margin-bottom:8px">백업 파일 만들기</button><label class="ckup" style="margin-bottom:0"><input type="file" accept=".json,application/json" id="bki" hidden>백업 파일 불러오기</label><div class="err" id="bkm" style="margin-top:6px"></div></div>`;
-document.getElementById('ct').onchange=e=>{st.newCat=e.target.value;st.newMeta=null;vCloset()};
+document.getElementById('ct').onchange=e=>{st.newCat=e.target.value;st.newMeta=null;st.newImg=null;vCloset()};
 document.getElementById('nm').oninput=()=>{if(st.err){st.err='';document.querySelector('.err').textContent=''}};
 document.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{st.newColor=x.dataset.c;document.querySelectorAll('[data-c]').forEach(y=>y.classList.toggle('on',y===x))});
 document.getElementById('add').onclick=()=>{const n=document.getElementById('nm').value.trim();if(!n){st.err='옷 이름을 먼저 입력해 주세요';vCloset();return}
-const it={id:'u'+Date.now(),name:n,cat:st.newCat,kind:document.getElementById('kd').value,color:st.newColor};if(st.newMeta){const{sub,fit,mood}=st.newMeta;Object.assign(it,JSON.parse(JSON.stringify({sub,fit,mood})));st.newMeta=null}guess(it);it.auto=1;W.push(it);st.edit=it.id;st.err='';save();vCloset()};
+const it={id:'u'+Date.now(),name:n,cat:st.newCat,kind:document.getElementById('kd').value,color:st.newColor};if(st.newMeta){const{sub,fit,mood}=st.newMeta;Object.assign(it,JSON.parse(JSON.stringify({sub,fit,mood})));st.newMeta=null}if(st.newImg){it.img=st.newImg;st.newImg=null}guess(it);it.auto=1;W.push(it);if(!save()&&it.img){delete it.img;alert('폰 저장 공간이 부족해서 사진은 빼고 넣었어요')}st.edit=it.id;st.err='';save();vCloset()};
 {const nc=document.getElementById('nopeclr');if(nc)nc.onclick=()=>{NOPE=[];saveLog();vCloset()}}
-document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{st.edit=st.edit===b.dataset.ed?null:b.dataset.ed;vCloset()});
+document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{st.edit=st.edit===b.dataset.ed?null:b.dataset.ed;st.imgColor=null;vCloset()});
 const ex=W.find(x=>x.id===st.edit);if(ex){document.querySelectorAll('[data-ef]').forEach(i=>i.onchange=()=>{const f=i.dataset.ef;if(f==='len'){const v=num(i.value);if(v)ex.len=v;else delete ex.len}else ex[f]=i.value;save()});
 document.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{ex.color=b.dataset.ec;save();vCloset()});
+const ei=document.getElementById('edimg');if(ei)ei.onchange=e=>{const f=e.target.files[0];if(!f)return;loadImg(f,cv=>{if(!cv){alert('사진을 열지 못했어요');return}const old=ex.img;ex.img=thumb(cv);
+if(!save()){ex.img=old;save();alert('폰 저장 공간이 부족해요. 다른 옷 사진을 몇 장 빼고 다시 넣어 주세요');return}const rgb=autoColor(cv);st.imgColor=rgb?nearest(rgb,ex.cat).k:null;vCloset()})};
+const ex2=document.getElementById('edimgx');if(ex2)ex2.onclick=()=>{delete ex.img;st.imgColor=null;save();vCloset()};
 document.getElementById('edok').onclick=()=>{delete ex.auto;save();st.edit=null;vCloset()}}
 document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('이 옷을 삭제할까요?')){W=W.filter(y=>y.id!==x.dataset.del);save();vCloset()}});
 document.getElementById('bk').onclick=async()=>{const d=new Date(),nm=`codi-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,
@@ -354,7 +365,7 @@ cv.onclick=e=>{const b=cv.getBoundingClientRect(),px=Math.round((e.clientX-b.lef
 document.getElementById('ckgo').onclick=()=>{c.txt=document.getElementById('ckt').value.trim();if(!c.txt){c.msg='색 이름을 먼저 넣어 주세요';c.key=null;vShop();return}
 const k=colorFromText(c.txt);c.rgb=null;c.far=false;if(k){c.key=fitCat(k,c.cat);c.how=`'${c.txt}'에서 찾음`;c.msg=''}else{c.key=null;c.msg=`모르는 색 이름이에요 (${esc(c.txt)}). 아래에서 비슷한 색을 골라 주세요`}vShop()};
 document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{c.key=b.dataset.ck;c.rgb=null;c.far=false;c.msg='';c.how='직접 고름';vShop()});
-const add=document.getElementById('ckadd');if(add)add.onclick=()=>{st.newCat=c.cat;st.newColor=c.key;st.newMeta={kind:c.m.kind,sub:c.m.sub,fit:c.m.fit,mood:c.m.mood};document.querySelector('.tabs button[data-t="closet"]').click()}}
+const add=document.getElementById('ckadd');if(add)add.onclick=()=>{st.newCat=c.cat;st.newColor=c.key;st.newImg=st.ckCv?thumb(st.ckCv):null;st.newMeta={kind:c.m.kind,sub:c.m.sub,fit:c.m.fit,mood:c.m.mood};document.querySelector('.tabs button[data-t="closet"]').click()}}
 const BODY_KEY='codi_body_v1';
 const BF=[['h','키','cm'],['w','몸무게','kg'],['sh','어깨너비','양쪽 어깨 끝 뼈 사이 직선'],['ch','가슴둘레','겨드랑이 아래 가장 넓은 곳 한 바퀴'],['arm','팔 길이','어깨 끝 뼈에서 손목뼈까지'],['torso','어깨~골반','목 옆 어깨선(승모근)에서 골반뼈까지'],['wa','허리둘레','바지 입는 높이 한 바퀴'],['hip','엉덩이둘레','가장 튀어나온 곳 한 바퀴'],['th','허벅지둘레','가랑이 바로 아래 한 바퀴'],['leg','다리 길이','골반뼈(바지 허리 높이)에서 바닥까지'],['knee','허리~무릎','바지 허리 높이에서 무릎 바로 아래까지']];
 let BD;try{BD=JSON.parse(localStorage.getItem(BODY_KEY))}catch(e){}
