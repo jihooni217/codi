@@ -288,10 +288,10 @@ const v=face&&tn==='a'?[cat==='top'?'이너가 필요해요':'안에 밝은 상�
 return{v,L}}
 // 살까 말까 결론: 새 코디 수 + 퍼스널컬러 + 비슷한 옷 중복 + 추천 목록
 function verdict(c,m,nc){const k=c.key,cat=c.cat,tn=P[k][2],face=cat==='top'||cat==='outer',good={shoes:8,acc:10}[cat]||5,why=[];let s=0;
-const dup=W.filter(x=>x.cat===cat&&x.color===k&&x.kind===m.kind&&(cat!=='outer'||x.sub===m.sub));
+const same=W.filter(x=>x.cat===cat&&x.color===k&&x.kind===m.kind&&(cat!=='outer'||x.sub===m.sub)),dup=same.filter(x=>!FITL[cat]||!x.fit||!m.fit||x.fit===m.fit),other=same.filter(x=>!dup.includes(x));
 if(nc.n>=good){s+=2;why.push(`옷장 옷과 새 코디 ${nc.n}개`)}else if(nc.n)why.push(`새 코디가 ${nc.n}개뿐이에요`);else{s-=3;why.push('옷장 옷과 잘 맞는 코디가 없어요')}
 if(face&&tn==='a'){s-=1;why.push('얼굴 근처엔 안 맞는 색이라 이너가 꼭 필요해요')}else if(face&&tn==='g'){s+=1;why.push('퍼스널컬러에 잘 맞는 색')}
-if(dup.length){s-=2;why.push('거의 같은 옷이 있어요: '+dup.map(x=>x.name).join(', '))}else if(SHOP.some(x=>x[0]===k&&x[1]===cat)){s+=1;why.push("'사면 좋은 색' 목록에 있어요")}
+if(dup.length){s-=2;why.push('색·종류·핏이 같은 옷이 있어요: '+dup.map(x=>x.name).join(', '))}else{if(other.length)why.push(`같은 색 ${K[cat][m.kind]||''}는 있지만 핏이 달라요 (${other.map(x=>x.name+' '+FITL[cat][x.fit]).join(', ')})`);if(SHOP.some(x=>x[0]===k&&x[1]===cat)){s+=1;why.push("'사면 좋은 색' 목록에 있어요")}}
 return s>=2?['사도 좋아요','var(--ac)',why]:s>=0?['고민해 보세요','var(--tx)',why]:['안 사는 게 나아요','var(--dg)',why]}
 function ckMeta(){const c=st.ck;if(!c.m||c.m.cat!==c.cat){const kind=Object.keys(K[c.cat])[0],m={cat:c.cat,kind,name:''};guess(m);c.m=m}return c.m}
 function ckHTML(){const c=st.ck,r=c.key?judge(c.key,c.cat):null,m=ckMeta(),sel=(f,o)=>`<select data-cm="${f}">${Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===String(m[f])?'selected':''}>${l}</option>`).join('')}</select>`;
