@@ -9,47 +9,58 @@
 <title>오늘 코디</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f1eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f0e" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
-:root{--bg:#f3f1ec;--card:#fbfaf7;--tx:#161615;--sub:#6b6862;--bd:#d8d4cc;--ln:#161615;--ac:#3d5a80;--dg:#b3261e;--sw:rgba(0,0,0,.16);--sans:'Pretendard Variable',Pretendard,-apple-system,system-ui,sans-serif;--mono:'IBM Plex Mono','Pretendard Variable',Pretendard,ui-monospace,monospace}
-@media(prefers-color-scheme:dark){:root{--bg:#121211;--card:#1b1b19;--tx:#ecebe7;--sub:#9b978f;--bd:#2f2e2b;--ln:#ecebe7;--ac:#9fb6d6;--dg:#ff8f80;--sw:rgba(255,255,255,.32)}}
+:root{--bg:#f4f1eb;--card:#fffdf9;--well:#ebe7df;--tx:#1d1b18;--sub:#6f6a62;--bd:rgba(29,27,24,.12);--ln:#1d1b18;--ac:#34485f;--dg:#a8321f;--sw:rgba(0,0,0,.1);--knob:var(--card);--sh:0 1px 2px rgba(40,32,20,.05),0 8px 24px -10px rgba(40,32,20,.16);--r:20px;--rs:12px;--sans:'Pretendard Variable',Pretendard,-apple-system,system-ui,sans-serif;--serif:'Cormorant Garamond','Pretendard Variable',Pretendard,serif;--mono:var(--sans)}
+@media(prefers-color-scheme:dark){:root{--bg:#100f0e;--card:#1b1a18;--well:#24221f;--tx:#efece6;--sub:#a09a90;--bd:rgba(239,236,230,.12);--ln:#efece6;--ac:#a9bcd4;--dg:#f09584;--knob:#3a3732;--sw:rgba(255,255,255,.16);--sh:0 1px 2px rgba(0,0,0,.4),0 10px 28px -12px rgba(0,0,0,.7)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.45;letter-spacing:-.01em;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 88px)}
-h1{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:8px 0 8px}
-h2{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--sub);margin:32px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ln)}
+::selection{background:var(--ac);color:var(--card)}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg);color:var(--tx);caret-color:var(--ac);font-family:var(--sans);font-size:15px;line-height:1.5;letter-spacing:-.012em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 104px)}
+h1{font-size:30px;font-weight:700;letter-spacing:-.035em;margin:12px 0 4px}
+h2{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--tx);margin:40px 0 0;padding:0}
+h2>span+span{font-size:12px;font-weight:500;color:var(--sub);letter-spacing:.04em}
 .s{font-size:13px;color:var(--sub)}.g{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
-button,select,input{font:inherit;font-size:15px;color:var(--tx);background:transparent;border:1px solid var(--bd);border-radius:2px;padding:11px 12px}
-input,select{background:var(--card);width:100%;margin-bottom:8px}
+button,select,input{font:inherit;font-size:15px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:12px 16px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s}
+input,select{border-radius:var(--rs);width:100%;margin-bottom:8px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+input:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+input::placeholder{color:var(--sub);opacity:1}
 button{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
-button:active{opacity:.6}button.on{border-color:var(--ln);box-shadow:inset 0 0 0 1px var(--ln)}
-.pri{background:var(--ln);color:var(--bg);border-color:var(--ln);font-weight:600}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.row button{flex:1;justify-content:center;min-width:52px;padding:9px 4px;font-size:14px}
-.d{width:14px;height:14px;border-radius:1px;box-shadow:inset 0 0 0 1px var(--sw);flex-shrink:0;display:inline-block}
-.c{padding:16px 0;border-bottom:1px solid var(--bd)}
-.i{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:15px}.l{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--sub);min-width:44px}
-.n{font-size:13px;color:var(--sub);margin-bottom:8px}.it{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd);font-size:15px}
-.it span.nm{flex:1}.x{border:none;padding:6px 0 6px 12px;color:var(--sub);font-size:13px}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--ln);padding:0 12px env(safe-area-inset-bottom)}
-.tabs button{flex:1;justify-content:center;border:none;border-radius:0;background:none;color:var(--sub);padding:14px 0;font-size:14px}.tabs button.on{color:var(--tx);font-weight:700;box-shadow:inset 0 2px 0 var(--ln)}
-.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sw button{flex-direction:column;font-size:11px;padding:10px 2px;justify-content:center;text-align:center;border-color:transparent}.sw button .d{width:22px;height:22px}
-.err{color:var(--dg);font-size:13px;min-height:18px}.ckup{display:flex;justify-content:center;border:1px solid var(--bd);border-radius:2px;padding:11px;margin-bottom:8px;font-size:15px;cursor:pointer}
-summary{list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:' +';font-family:var(--mono)}details[open] summary::after{content:' \2212'}
-.mast{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--sub);padding-bottom:8px;border-bottom:1px solid var(--ln)}
-.mast{align-items:center}.mast .lk{font-family:var(--sans);font-size:13px;letter-spacing:0;color:var(--ac);font-weight:600;padding:0}
-.lk{border:none;background:none;padding:8px 0;color:var(--sub);font-size:14px;text-decoration:underline;text-underline-offset:3px;display:flex;justify-content:center}.mast .lk{text-decoration:none}
-.temp{display:flex;align-items:baseline;gap:12px;margin:16px 0 0}.temp b{font-family:var(--mono);font-size:88px;font-weight:400;line-height:.95;letter-spacing:-.05em}.temp span{font-size:24px;font-weight:700;letter-spacing:-.02em}.temp em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:14px;color:var(--sub)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:4px}.chips span{font-size:12px;padding:5px 8px;border:1px solid var(--bd);color:var(--sub)}.chips .ac{border-color:var(--ac);color:var(--ac);font-weight:600}.chips .on{border-color:var(--ln);color:var(--tx);font-weight:600}
-h2{display:flex;justify-content:space-between}
-.pick{display:flex;flex-direction:column;gap:14px;margin-top:16px}.pc{display:flex;align-items:center;gap:14px}.big{width:52px;height:52px;flex-shrink:0;box-shadow:inset 0 0 0 1px var(--sw)}img.big{object-fit:cover;background:#fff}.th{width:36px;height:36px;object-fit:cover;flex-shrink:0;background:#fff;border-radius:2px}.pc .l{min-width:0}.pn{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
-.note{margin-top:16px;padding:10px 12px;background:var(--card);border-left:2px solid var(--ln);font-size:13px}
-.hs{display:flex;gap:6px;overflow-x:auto;margin:8px -20px 0;padding:0 20px 4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs button{white-space:nowrap;flex-shrink:0;padding:8px 12px;font-size:14px}
-.dim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--bg);border-top:1px solid var(--ln);padding:16px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:85vh;overflow-y:auto}.sheet .l{display:block;margin-top:16px}.sheet .row{margin:8px 0 0}
-.sh-h{display:flex;justify-content:space-between;align-items:center}.sh-h b{font-size:18px}
+button:focus-visible,.ckup:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+button:active{transform:scale(.97)}button.on{background:var(--ln);color:var(--bg);border-color:var(--ln);font-weight:600}
+.done{background:var(--well);border-color:transparent;font-weight:600}
+.pri{background:var(--ln);color:var(--bg);border-color:var(--ln);font-weight:600;padding:15px 16px;box-shadow:var(--sh)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.row button{flex:1;justify-content:center;min-width:52px;padding:11px 6px;font-size:14px}
+.seg{display:flex;gap:0;padding:4px;margin:20px 0 0;background:var(--well);border-radius:999px}.seg button{flex:1;justify-content:center;border:none;background:none;color:var(--sub);padding:9px 6px;font-size:14px;font-weight:500}.seg button.on{background:var(--knob);color:var(--tx);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 8px -2px rgba(0,0,0,.1)}
+.d{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sw);flex-shrink:0;display:inline-block}
+.c{padding:18px 0;border-bottom:1px solid var(--bd)}
+.i{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px}.l{font-size:12px;letter-spacing:.02em;color:var(--sub);min-width:44px}
+.n{font-size:14px;font-weight:650;margin-bottom:10px}.it{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.it span.nm{flex:1}.it .d{width:30px;height:30px}.it .th{width:44px;height:44px}.x{border:none;background:none;padding:6px 0 6px 12px;color:var(--sub);font-size:13px;border-radius:0}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;padding:5px;z-index:5;border-radius:999px;background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--bd);box-shadow:var(--sh)}
+.tabs button{flex:1;justify-content:center;border:none;border-radius:999px;background:none;color:var(--sub);padding:11px 0;font-size:14px;font-weight:500}.tabs button.on{background:var(--ln);color:var(--bg);font-weight:650}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sw button{flex-direction:column;font-size:11px;padding:10px 2px;justify-content:center;text-align:center;border-color:transparent;background:none;border-radius:var(--rs);gap:6px}.sw button .d{width:26px;height:26px}.sw button.on{background:var(--card);color:var(--tx);border-color:var(--ln);font-weight:600}
+.err{color:var(--dg);font-size:13px;min-height:18px}.ckup{display:flex;justify-content:center;border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:12px;margin-bottom:8px;font-size:15px;cursor:pointer}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary::after{content:' +';color:var(--sub)}details[open] summary::after{content:' \2212'}
+.mast{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:500;color:var(--sub)}
+.lk{border:none;background:none;border-radius:0;padding:8px 0;color:var(--sub);font-size:14px;text-decoration:underline;text-decoration-color:var(--bd);text-underline-offset:4px;display:flex;justify-content:center}
+.mast .lk{font-size:13px;color:var(--tx);font-weight:600;text-decoration:none;padding:7px 14px;background:var(--card);border:1px solid var(--bd);border-radius:999px}
+.temp{display:flex;align-items:flex-end;gap:14px;margin:22px 0 0}.temp b{font-family:var(--serif);font-size:104px;font-weight:500;line-height:.8;letter-spacing:-.04em;font-variant-numeric:lining-nums}.temp span{font-size:22px;font-weight:700;letter-spacing:-.03em;padding-bottom:4px}.temp em{margin-left:auto;font-style:normal;font-size:14px;color:var(--sub);padding-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;min-height:4px}.chips span{font-size:12px;padding:6px 11px;border-radius:999px;background:var(--well);color:var(--sub)}.chips .ac{background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac);font-weight:600}.chips .on{background:var(--ln);color:var(--bg);font-weight:600}
+.pick{display:flex;flex-direction:column;margin-top:14px;padding:6px 18px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}.pc{display:flex;align-items:center;gap:16px;padding:12px 0}.pc+.pc{border-top:1px solid var(--bd)}
+.big{width:60px;height:60px;flex-shrink:0;border-radius:var(--rs);box-shadow:inset 0 0 0 1px var(--sw)}img.big{object-fit:cover;background:#fff;box-shadow:none;outline:1px solid var(--sw);outline-offset:-1px}.th{width:40px;height:40px;object-fit:cover;flex-shrink:0;background:#fff;border-radius:10px}.pc .l{min-width:0;margin-bottom:2px}.pn{font-size:17px;font-weight:650;letter-spacing:-.025em;line-height:1.3}
+.note{margin-top:12px;padding:14px 16px;background:var(--well);border-radius:var(--rs);font-size:13px;line-height:1.55}.note b{font-weight:650}
+.nl{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:3px 0}.nl b{color:var(--tx)}.nl span{color:var(--sub)}
+.hs{display:flex;gap:6px;overflow-x:auto;margin:8px -22px 0;padding:0 22px 4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs button{white-space:nowrap;flex-shrink:0;padding:9px 14px;font-size:14px}
+.dim{position:fixed;inset:0;background:rgba(10,9,8,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -12px 40px -12px rgba(0,0,0,.3);padding:10px 22px calc(env(safe-area-inset-bottom) + 22px);max-height:85vh;overflow-y:auto}.sheet:before{content:'';display:block;width:36px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}.sheet .l{display:block;margin-top:18px}.sheet .row{margin:8px 0 0}
+.sh-h{display:flex;justify-content:space-between;align-items:center}.sh-h b{font-size:19px;letter-spacing:-.03em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -120,9 +131,9 @@ if(o&&o.color!==t.color&&classic(o.color,t.color)){s+=.5}
 return{s,why:why.slice(0,2)}}
 // 날씨 기준: 밖에 있는 시간(7~21시)의 체감온도 평균과 출근 시간(7~9시) 가장 낮은 체감온도를 반반
 const wlab=t=>TL[tier(t)];
-function wxDay(){const w=st.wx;if(!w||!w.h)return null;const d=ymd(target()),H=w.h.time.map((x,i)=>({d:x.slice(0,10),hr:+x.slice(11,13),ap:w.h.ap[i],t:w.h.t[i],pp:w.h.pp[i]||0,pr:w.h.pr[i]||0})).filter(x=>x.d===d&&x.hr>=7&&x.hr<=21&&x.ap!=null);
+function wxDay(){const w=st.wx;if(!w||!w.h)return null;const d=ymd(target()),H=w.h.time.map((x,i)=>({d:x.slice(0,10),hr:+x.slice(11,13),ap:w.h.ap[i],t:w.h.t[i],pp:w.h.pp[i]||0,pr:w.h.pr[i]||0,sn:(w.h.sn||[])[i]||0,ws:(w.h.ws||[])[i]||0,wg:(w.h.wg||[])[i]||0})).filter(x=>x.d===d&&x.hr>=7&&x.hr<=21&&x.ap!=null);
 if(!H.length)return null;const avg=H.reduce((a,x)=>a+x.ap,0)/H.length,morn=Math.min(...H.filter(x=>x.hr<=9).map(x=>x.ap));
-return{avg,morn:isFinite(morn)?morn:avg,pp:Math.max(...H.map(x=>x.pp)),pr:H.reduce((a,x)=>a+x.pr,0),cold:Math.min(...H.map(x=>x.t))}}
+return{avg,morn:isFinite(morn)?morn:avg,pp:Math.max(...H.map(x=>x.pp)),pr:H.reduce((a,x)=>a+x.pr,0),cold:Math.min(...H.map(x=>x.t)),sn:H.reduce((a,x)=>a+x.sn,0),ws:Math.max(...H.map(x=>x.ws)),wg:Math.max(...H.map(x=>x.wg))}}
 function liveTemp(){const w=st.wx;if(!w)return 15;const x=wxDay();if(x)return Math.round((x.avg+x.morn)/2);const d=st.day==='tomorrow'?w.tm:w;return Math.round((d.mn+d.mx)/2)}
 // 입은 기록과 '별로' 조합. 최근 3일 안에 입은 상의·하의는 뒤로, 예전에 입은 조합은 살짝 앞으로, 별로는 거의 안 나오게
 let LOG=[],NOPE=[];try{LOG=JSON.parse(localStorage.getItem('codi_log_v1'))||[]}catch(e){}try{NOPE=JSON.parse(localStorage.getItem('codi_nope_v1'))||[]}catch(e){}
@@ -135,6 +146,10 @@ function effTemp(){return st.manual!=null?st.manual:liveTemp()}
 function dayRange(){const w=st.wx;if(st.manual!=null||!w)return 0;const d=st.day==='tomorrow'?w.tm:w;return Math.round(d.mx-d.mn)}
 // 비·눈: 7~21시 강수량 합 0.5mm 이상, 강수확률 50% 이상, 또는 일 예보가 비·눈. 30% 이상이면 우산 안내만
 function rain(){const w=st.wx;if(st.manual!=null||!w)return false;const x=wxDay(),c=st.day==='tomorrow'?w.tm.code:w.dcode;return c>=51||(x?x.pr>=.5||x.pp>=50:(st.day==='tomorrow'?w.tm.pp:w.pp)>=50)}
+const SNOWC=[71,73,75,77,85,86];
+function snow(){const w=st.wx;if(st.manual!=null||!w||st.sim)return false;const x=wxDay(),c=st.day==='tomorrow'?w.tm.code:w.dcode;return SNOWC.includes(c)||!!(x&&x.sn>=.2)}
+// 바람: 시간별 최대 풍속 7m/s 또는 순간 최대 12m/s 넘으면 '강함'
+function windy(){const w=st.wx;if(st.manual!=null||!w||st.sim)return false;const x=wxDay();return!!(x&&(x.ws>=7||x.wg>=12))}
 function maybeRain(){const w=st.wx;if(st.manual!=null||!w||rain())return false;const x=wxDay();return x?x.pp>=30||x.pr>0:(st.day==='tomorrow'?w.tm.pp:w.pp)>=30}
 const shoePr=c=>c==='black'?['silver','black','white','ivory']:['beige','brown','khaki','mocha'].includes(c)?['beige','ivory','silver','black']:['charcoal','melange','lightgray'].includes(c)?['silver','black','white','ivory']:['silver','ivory','white','black','beige'];
 // 신어 보니 밑단이 신발 혀에 걸려 애매했던 조합
@@ -155,15 +170,15 @@ const SLOT={cap:'h',beanie:'h',muffler:'n',watch:'w',bag:'b',glasses:'f',jewel:'
 // 액세서리는 1~2개, 날씨·분위기에 맞고 색 계열을 3개 넘게 만들지 않는 것만
 function accFor(r,tr){const A=W.filter(x=>x.cat==='acc');if(!A.length)return[];
 const items=[r.o,r.t,r.b,r.sh].filter(Boolean),fams=new Set(items.map(x=>FAM[x.color]||x.color)),m=moodOf(items),k=r.t.id+r.b.id+(r.o?r.o.id:'');
-const ok=A.filter(a=>{if((a.kind==='beanie'||a.kind==='muffler')&&tr<3)return false;if(a.kind==='cap'&&(st.lux||r.o&&r.o.sub==='coat'))return false;
-const am=a.mood||'c';return!(am==='n'&&m==='s'||am==='s'&&m==='n')}).sort((a,b)=>{const w=x=>tr>=3&&x.kind==='muffler'||tr>=5&&x.kind==='beanie';return w(b)-w(a)||rnd(k+a.id)-rnd(k+b.id)});
+const ok=A.filter(a=>{const wd=windy();if(a.kind==='beanie'&&tr<3||a.kind==='muffler'&&tr<(wd?2:3))return false;if(a.kind==='cap'&&(st.lux||wd||r.o&&r.o.sub==='coat'))return false;
+const am=a.mood||'c';return!(am==='n'&&m==='s'||am==='s'&&m==='n')}).sort((a,b)=>{const wd=windy(),w=x=>(tr>=3||wd)&&x.kind==='muffler'||(tr>=5||wd&&tr>=3)&&x.kind==='beanie';return w(b)-w(a)||rnd(k+a.id)-rnd(k+b.id)});
 const pick=[],used=new Set();for(const a of ok){if(pick.length>=2)break;if(used.has(SLOT[a.kind]))continue;
 if(!METAL.includes(a.color)){const f=FAM[a.color]||a.color;if(!fams.has(f)){if(fams.size>=3&&!(tr===6&&(a.kind==='muffler'||a.kind==='beanie')))continue;fams.add(f)}}used.add(SLOT[a.kind]);pick.push(a)}
 return pick}
 function shoeFor(b,k,set,tr){const sh=W.filter(x=>x.cat==='shoes'&&!((rain()||(tr??tier(effTemp()))>=4)&&x.kind==='canvas')&&!NOPAIR.some(([p,q])=>p===b.name&&q===x.name));if(!sh.length)return null;
 const pr=shoePr(b.color),m=moodOf(set||[]);
 // 옷 분위기에 맞는 신발 먼저, 그다음 하의 색에 맞는 신발
-const sc=x=>{const ci=pr.indexOf(x.color),sm=x.mood||'c';return(ci<0?0:2)+(sm===m?3:(sm==='n'&&m==='s'||sm==='s'&&m==='n')?-3:0)+(st.lux&&x.kind==='leather'?2:0)};
+const sc=x=>{const ci=pr.indexOf(x.color),sm=x.mood||'c';return(ci<0?0:2)+(sm===m?3:(sm==='n'&&m==='s'||sm==='s'&&m==='n')?-3:0)+(st.lux&&x.kind==='leather'?2:0)+(snow()&&/스웨이드|suede/i.test(x.name)?-4:0)};
 const best=Math.max(...sh.map(sc)),ok=sh.filter(x=>sc(x)>=best-.5);return ok[Math.floor(rnd(k+'s')*ok.length)]}
 function outfits(){const tr=tier(effTemp()),res=combos(tr,st.bottom);
 const out=[],ub={},used=new Set(),cap=st.bottom==='auto'?2:4;
@@ -189,6 +204,12 @@ if(t.color===b.color&&!['melange','charcoal'].includes(t.color))sc-=1;
 if(b.kind==='shorts')sc+=1.5;
 // 매우 추움·한파: 패딩 우선, 두꺼운 바지, 이너 한 겹 더
 if(tr>=5){if(o&&o.sub==='pad')sc+=tr===6?3:1.5;if(o&&o.sub==='coat'&&tr===6)sc-=1;if(b.kind==='thick')sc+=1;if(t.kind!=='tee')notes.push(tr===6?'발열 내의 꼭 입기':'안에 얇은 이너 한 겹 더')}
+const wd=windy()&&tr>=2,sw=snow();
+// 바람: 바람 막는 아우터(코트·패딩·MA-1)와 후드 우선
+if(wd){if(o&&['coat','pad','ma1'].includes(o.sub))sc+=1;if(t.kind==='hood')sc+=.5;if(tr<5)notes.push('바람이 세요 · 목 감싸기')}
+// 눈·비: 밝은 하의는 튀기 쉬워요
+if((sw||rain())&&['white','offwhite','ivory','lightgray','beige'].includes(b.color))sc-=1;
+if(sw)notes.push('눈길 미끄럼 주의 · 밑창 홈 깊은 신발');
 sc+=histScore(t,b);
 // 옆 단추로 통을 바꾸는 바지: 큰 상의엔 모으고, 몸에 맞는 상의엔 펴기
 if(b.name==='그레이 스웨트 팬츠')notes.push(t.kind==='hood'||t.kind==='sweat'?'바지 밑단은 조거나 커브드로 모으기':'바지 밑단은 펴서 와이드로');
@@ -196,26 +217,26 @@ const k=t.id+b.id+(o?o.id:''),sh=shoeFor(b,k,[o,t,b],tr),cc=colorScore(o,t,b,sh)
 res.push({b,t,o,inner,sh,sc,q:cc.s+fs.s,notes:[...notes,...fs.notes],cw:cc.why,fw:fs.why})}}
 res.sort((a,b)=>b.sc-a.sc);return res}
 // 살까 고민하는 옷을 옷장에 잠깐 넣고, 그 옷이 들어간 좋은 조합(q>=1)을 기온 단계별로 센다
-function newCombos(it){const nw={...it,id:'__new',name:'이 옷'};W.push(nw);const found=[],days=new Set();
+function newCombos(it){const nw={...it,id:'__new',name:'이 옷'};W.push(nw);st.sim=true;const found=[],days=new Set();
 try{for(let tr=0;tr<7;tr++)for(const r of combos(tr,'auto')){if(r.q<1)continue;const acc=it.cat==='acc'?accFor(r,tr):[];
 if(![r.o,r.t,r.b,r.sh,...acc].some(x=>x&&x.id==='__new'))continue;days.add(tr);const k=r.t.id+','+r.b.id;if(found.some(f=>f.k===k))continue;found.push({k,r,tr})}}
-finally{W=W.filter(x=>x.id!=='__new')}found.sort((a,b)=>b.r.q-a.r.q);return{n:found.length,days:[...days].sort(),top:found.slice(0,3)}}
+finally{W=W.filter(x=>x.id!=='__new');st.sim=false}found.sort((a,b)=>b.r.q-a.r.q);return{n:found.length,days:[...days].sort(),top:found.slice(0,3)}}
 const row=(l,x)=>x?`<div class="pc">${pic(x,'big')}<div><div class="l">${l}</div><div class="pn">${esc(x.name)}</div></div></div>`:'';
 function vToday(){const t=effTemp(),tr=tier(t),w=st.wx,tm=st.day==='tomorrow';
 const bots=W.filter(x=>x.cat==='bottom'),os=outfits(),i=Math.min(st.idx||0,Math.max(os.length-1,0)),r=os[i];
 const now=new Date(),dd=tm?new Date(now.getTime()+864e5):now,dn='일월화수목금토'[dd.getDay()];
 const lo=w?Math.round(tm?w.tm.mn:w.mn):null,hi=w?Math.round(tm?w.tm.mx:w.mx):null;
 const chips=[];if(st.manual!=null)chips.push(['on','직접 고른 온도']);if(st.bottom!=='auto'){const bb=bots.find(x=>x.id===st.bottom);if(bb)chips.push(['on','하의 '+bb.name])}
-if(dayRange()>=10)chips.push(['ac',`일교차 ${dayRange()}° · 겉옷 챙기기`]);{const x=wxDay();if(x&&st.manual==null&&x.morn<=t-3)chips.push(['ac',`아침 체감 ${Math.round(x.morn)}° · 따뜻하게`]);if(rain())chips.push(['ac',x&&x.cold<=1?'눈·비 소식':'비 소식']);else if(maybeRain())chips.push(['','우산 있으면 챙기기']);else if(w&&st.manual==null)chips.push(['','비 없음'])}
+if(dayRange()>=10)chips.push(['ac',`일교차 ${dayRange()}° · 겉옷 챙기기`]);{const x=wxDay();if(x&&st.manual==null&&x.morn<=t-3)chips.push(['ac',`아침 체감 ${Math.round(x.morn)}° · 따뜻하게`]);if(snow())chips.push(['ac','눈 소식 · 미끄럼 주의']);else if(rain())chips.push(['ac',x&&x.cold<=1?'눈·비 소식':'비 소식']);else if(maybeRain())chips.push(['','우산 있으면 챙기기']);else if(w&&st.manual==null)chips.push(['','비 없음']);if(windy())chips.push(['ac',`바람 강함 · 최대 ${Math.round(x.wg||x.ws)}m/s`])}
 document.getElementById('v-today').innerHTML=`<div class="mast"><span>${tm?'내일':'오늘'} · ${dd.getMonth()+1}.${String(dd.getDate()).padStart(2,'0')} ${dn}</span><button class="lk" id="dy">${tm?'‹ 오늘 보기':'내일 보기 ›'}</button></div>
-<div class="temp"><b>${w||st.manual!=null?t+'°':'—'}</b><span>${wlab(t)}</span>${lo!=null&&st.manual==null?`<em>${lo}° → ${hi}°</em>`:''}</div>
+<div class="temp"><b>${w||st.manual!=null?String(t).replace('-','−')+'°':'—'}</b><span>${wlab(t)}</span>${lo!=null&&st.manual==null?`<em>${lo}° → ${hi}°</em>`:''}</div>
 <div class="s" style="margin-top:6px">${w||st.manual!=null?(st.manual!=null?'직접 고른 온도':(st.loc?esc(st.loc)+' · ':'')+(wxDay()?'밖에 있는 시간 체감 기준':'최저·최고 중간 온도')):st.wxMsg}</div>
 <div class="chips">${chips.map(([c,x])=>`<span class="${c}">${esc(x)}</span>`).join('')}</div>
-<div class="row" style="margin:16px 0 0">${[[0,'기본'],[1,'고급스럽게']].map(([k,v])=>`<button data-lx="${k}" class="${+st.lux===k?'on':''}">${v}</button>`).join('')}</div>
+<div class="seg">${[[0,'기본'],[1,'고급스럽게']].map(([k,v])=>`<button data-lx="${k}" class="${+st.lux===k?'on':''}">${v}</button>`).join('')}</div>
 <h2><span>${tm?'내일 입을 것':'오늘 입을 것'}</span><span>${os.length?String(i+1).padStart(2,'0')+' / '+String(os.length).padStart(2,'0'):''}</span></h2>
-${r?`<div class="pick">${row('아우터',r.o)}${row('상의',r.t)}${row('이너',r.inner)}${row('하의',r.b)}${row('신발',r.sh)}${r.acc.map(a=>row('액세서리',a)).join('')}</div>${r.cw.length||r.fw.length||r.notes.length?`<div class="note">${[['색',r.cw],['핏',r.fw],['팁',r.notes]].filter(([l,a])=>a.length).map(([l,a])=>`<div style="padding:2px 0"><b>${l}</b> · ${a.map(esc).join(' · ')}</div>`).join('')}</div>`:''}`:'<div class="c s">이 날씨에 맞는 조합이 없어요. 옷장 탭에서 옷을 추가해 보세요.</div>'}
+${r?`<div class="pick">${row('아우터',r.o)}${row('상의',r.t)}${row('이너',r.inner)}${row('하의',r.b)}${row('신발',r.sh)}${r.acc.map(a=>row('액세서리',a)).join('')}</div>${r.cw.length||r.fw.length||r.notes.length?`<div class="note">${[['색',r.cw],['핏',r.fw],['팁',r.notes]].filter(([l,a])=>a.length).map(([l,a])=>`<div class="nl"><b>${l}</b><span>${a.map(esc).join(' · ')}</span></div>`).join('')}</div>`:''}`:'<div class="c s">이 날씨에 맞는 조합이 없어요. 옷장 탭에서 옷을 추가해 보세요.</div>'}
 ${r?(()=>{const d=ymd(target()),l=LOG.find(x=>x.d===d),on=l&&l.t===r.t.id&&l.b===r.b.id&&(l.o||null)===(r.o?r.o.id:null);
-return on?`<div class="row" style="margin:16px 0 0"><button class="on" style="flex:3">✓ ${tm?'내일':'오늘'} 입을 옷으로 기록했어요</button><button id="unwear">취소</button></div>`
+return on?`<div class="row" style="margin:16px 0 0"><button class="done" style="flex:3">✓ ${tm?'내일':'오늘'} 입을 옷으로 기록했어요</button><button id="unwear">취소</button></div>`
 :`<div class="row" style="margin:16px 0 0"><button id="wear" style="flex:3">${tm?'내일':'오늘'} 이거 입을게</button><button id="nope">별로</button></div>`})():''}
 <button id="re" class="pri" style="width:100%;justify-content:center;margin-top:12px">다른 조합 보기</button>
 <button class="lk" id="op" style="margin:12px auto 0">하의나 온도 직접 고르기</button>
@@ -415,8 +436,8 @@ ${L.length?L.map((s,i)=>`<div class="c"><div class="i">${dot(s[0])}<span style="
 <h2>얼굴 근처에선 피할 색</h2><div class="c s">블랙, 버건디, 브라운, 카키, 그린, 머스타드는 상의로 살 땐 이너 레이어드가 필요해요. 하의나 신발은 괜찮아요.</div>`;ckBind();fitBind()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
 ['today','closet','shop'].forEach(t=>document.getElementById('v-'+t).hidden=t!==b.dataset.t);({today:vToday,closet:vCloset,shop:vShop})[b.dataset.t]()});
-async function loadWx(lat,lon,label){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation&timezone=auto&forecast_days=2`);const j=await r.json();
-st.wx={h:j.hourly?{time:j.hourly.time,t:j.hourly.temperature_2m,ap:j.hourly.apparent_temperature,pp:j.hourly.precipitation_probability,pr:j.hourly.precipitation}:null,dcode:j.daily.weather_code[0],t:j.current.temperature_2m,a:j.current.apparent_temperature,code:j.current.weather_code,mn:j.daily.temperature_2m_min[0],mx:j.daily.temperature_2m_max[0],pp:j.daily.precipitation_probability_max[0]||0,tm:{mn:j.daily.temperature_2m_min[1],mx:j.daily.temperature_2m_max[1],pp:j.daily.precipitation_probability_max[1]||0,code:j.daily.weather_code[1]}};st.loc=label;st.wxAt=Date.now()}catch(e){st.wxMsg='날씨를 못 불러왔어요. 아래에서 직접 골라 주세요'}vToday()}
+async function loadWx(lat,lon,label){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=auto&forecast_days=2`);const j=await r.json();
+st.wx={h:j.hourly?{time:j.hourly.time,t:j.hourly.temperature_2m,ap:j.hourly.apparent_temperature,pp:j.hourly.precipitation_probability,pr:j.hourly.precipitation,sn:j.hourly.snowfall||[],ws:j.hourly.wind_speed_10m||[],wg:j.hourly.wind_gusts_10m||[]}:null,dcode:j.daily.weather_code[0],t:j.current.temperature_2m,a:j.current.apparent_temperature,code:j.current.weather_code,mn:j.daily.temperature_2m_min[0],mx:j.daily.temperature_2m_max[0],pp:j.daily.precipitation_probability_max[0]||0,tm:{mn:j.daily.temperature_2m_min[1],mx:j.daily.temperature_2m_max[1],pp:j.daily.precipitation_probability_max[1]||0,code:j.daily.weather_code[1]}};st.loc=label;st.wxAt=Date.now()}catch(e){st.wxMsg='날씨를 못 불러왔어요. 아래에서 직접 골라 주세요'}vToday()}
 function getWx(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>loadWx(p.coords.latitude,p.coords.longitude,'현재 위치 날씨'),()=>loadWx(37.5665,126.978,'서울 기준 날씨 (위치 권한 없음)'),{timeout:8000});else loadWx(37.5665,126.978,'서울 기준 날씨')}
 vToday();getWx();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(st.wxAt||0)>10*60*1000){st.day=dayByHour();getWx()}});
