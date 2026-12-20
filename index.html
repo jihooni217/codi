@@ -241,7 +241,7 @@ sunrise:'<path d="M3.5 18.5h17M7.5 18.5a4.5 4.5 0 0 1 9 0M12 4v5M9.5 6.5L12 4l2.
 nodrop:'<path d="M12 3.5s6 6.6 6 10.5a6 6 0 0 1-12 0c0-3.9 6-10.5 6-10.5zM4 4l16 16"/>'};
 const ic=(k,c='ic')=>IC[k]?`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`:'';
 // 예보 코드 → 아이콘·이름 (WMO 코드)
-function cond(c){if(snow())return['snow','눈'];if(c==null)return null;if(c<=1)return['sun','맑음'];if(c===2)return['partly','구름 조금'];if(c===3)return['cloud','흐림'];if(c===45||c===48)return['fog','안개'];if(SNOWC.includes(c))return['snow','눈'];if(c>=95)return['storm','뇌우'];if(c>=51)return['rain','비'];return['cloud','흐림']}
+function cond(c){if(snow())return['flake','눈'];if(c==null)return null;if(c<=1)return['sun','맑음'];if(c===2)return['partly','구름 조금'];if(c===3)return['cloud','흐림'];if(c===45||c===48)return['fog','안개'];if(SNOWC.includes(c))return['flake','눈'];if(c>=95)return['storm','뇌우'];if(c>=51)return['rain','비'];return['cloud','흐림']}
 function vToday(){const t=effTemp(),tr=tier(t),w=st.wx,tm=st.day==='tomorrow';
 const bots=W.filter(x=>x.cat==='bottom'),os=outfits(),i=Math.min(st.idx||0,Math.max(os.length-1,0)),r=os[i];
 const now=new Date(),dd=tm?new Date(now.getTime()+864e5):now,dn='일월화수목금토'[dd.getDay()];
