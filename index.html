@@ -90,7 +90,7 @@ try{localStorage.removeItem('codi_pick_v1')}catch(e){}
 let st={lux:localStorage.getItem('codi_lux')==='1',bottom:'auto',seed:1,manual:null,day:dayByHour(),wx:null,wxMsg:'날씨 불러오는 중…',newColor:'white',newCat:'top',err:''};
 function rnd(s){let h=Math.imul(st.seed,2654435761)>>>0;for(const ch of ymd(target())+s)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return(h>>>0)/4294967296}
 const tier=t=>t>=23?0:t>=17?1:t>=11?2:t>=5?3:4;
-const TL=['더움','선선','쌀쌀','추움','한파'],TT=[25,19,13,7,0];
+const TL=['더움','선선','쌀쌀','추움','매우 추움'],TT=[25,19,13,7,0];
 const TOPK=[['tee','shirt'],['tee','shirt','knit','sweat','hood'],['shirt','knit','sweat','hood'],['knit','sweat','hood','cardi'],['knit','sweat','hood','cardi']];
 const WARM=['brown','khaki','green','mustard'],WARMB=['brown','khaki'];
 // 색 조합 점수: 바탕색(무채색·네이비·데님·베이지) 위에 포인트 색은 1~2개, 위아래 밝기 대비, 웜·쿨 포인트 섞지 않기, 검증된 조합 가산
@@ -113,9 +113,17 @@ if(cs.every(c=>Lv(c)<38)){s-=1;why.push('전체가 어두워 무거워 보여요
 const cl=classic(t.color,b.color)||(o&&classic(o.color,b.color));if(cl){s+=1;why.unshift(cl+' 정석 조합')}
 if(o&&o.color!==t.color&&classic(o.color,t.color)){s+=.5}
 return{s,why:why.slice(0,2)}}
-function effTemp(){if(st.manual!=null)return st.manual;const w=st.wx;if(!w)return 15;if(st.day==='tomorrow')return Math.round((w.tm.mn+w.tm.mx)/2);return Math.round((w.mn+w.mx)/2)}
+// 날씨 기준: 밖에 있는 시간(7~21시)의 체감온도 평균과 출근 시간(7~9시) 가장 낮은 체감온도를 반반
+const wlab=t=>t>=23?'더움':t>=17?'선선':t>=11?'쌀쌀':t>=-5?'추움':t>-12?'매우 추움':'한파';
+function wxDay(){const w=st.wx;if(!w||!w.h)return null;const d=ymd(target()),H=w.h.time.map((x,i)=>({d:x.slice(0,10),hr:+x.slice(11,13),ap:w.h.ap[i],t:w.h.t[i],pp:w.h.pp[i]||0,pr:w.h.pr[i]||0})).filter(x=>x.d===d&&x.hr>=7&&x.hr<=21&&x.ap!=null);
+if(!H.length)return null;const avg=H.reduce((a,x)=>a+x.ap,0)/H.length,morn=Math.min(...H.filter(x=>x.hr<=9).map(x=>x.ap));
+return{avg,morn:isFinite(morn)?morn:avg,pp:Math.max(...H.map(x=>x.pp)),pr:H.reduce((a,x)=>a+x.pr,0),cold:Math.min(...H.map(x=>x.t))}}
+function liveTemp(){const w=st.wx;if(!w)return 15;const x=wxDay();if(x)return Math.round((x.avg+x.morn)/2);const d=st.day==='tomorrow'?w.tm:w;return Math.round((d.mn+d.mx)/2)}
+function effTemp(){return st.manual!=null?st.manual:liveTemp()}
 function dayRange(){const w=st.wx;if(st.manual!=null||!w)return 0;const d=st.day==='tomorrow'?w.tm:w;return Math.round(d.mx-d.mn)}
-function rain(){const w=st.wx;if(st.manual!=null||!w)return false;return st.day==='tomorrow'?w.tm.code>=51||w.tm.pp>=50:w.code>=51||w.pp>=50}
+// 비·눈: 7~21시 강수량 합 0.5mm 이상, 강수확률 50% 이상, 또는 일 예보가 비·눈. 30% 이상이면 우산 안내만
+function rain(){const w=st.wx;if(st.manual!=null||!w)return false;const x=wxDay(),c=st.day==='tomorrow'?w.tm.code:w.dcode;return c>=51||(x?x.pr>=.5||x.pp>=50:(st.day==='tomorrow'?w.tm.pp:w.pp)>=50)}
+function maybeRain(){const w=st.wx;if(st.manual!=null||!w||rain())return false;const x=wxDay();return x?x.pp>=30||x.pr>0:(st.day==='tomorrow'?w.tm.pp:w.pp)>=30}
 const shoePr=c=>c==='black'?['silver','black','white','ivory']:['beige','brown','khaki','mocha'].includes(c)?['beige','ivory','silver','black']:['charcoal','melange','lightgray'].includes(c)?['silver','black','white','ivory']:['silver','ivory','white','black','beige'];
 // 신어 보니 밑단이 신발 혀에 걸려 애매했던 조합
 const NOPAIR=[['옐로우 더스트 인디고 데님','NB 480 베이지']];
@@ -183,10 +191,10 @@ const bots=W.filter(x=>x.cat==='bottom'),os=outfits(),i=Math.min(st.idx||0,Math.
 const now=new Date(),dd=tm?new Date(now.getTime()+864e5):now,dn='일월화수목금토'[dd.getDay()];
 const lo=w?Math.round(tm?w.tm.mn:w.mn):null,hi=w?Math.round(tm?w.tm.mx:w.mx):null;
 const chips=[];if(st.manual!=null)chips.push(['on','직접 고른 온도']);if(st.bottom!=='auto'){const bb=bots.find(x=>x.id===st.bottom);if(bb)chips.push(['on','하의 '+bb.name])}
-if(dayRange()>=10)chips.push(['ac',`일교차 ${dayRange()}° · 겉옷 챙기기`]);if(rain())chips.push(['ac','비 소식']);else if(w&&st.manual==null)chips.push(['','비 없음']);
+if(dayRange()>=10)chips.push(['ac',`일교차 ${dayRange()}° · 겉옷 챙기기`]);{const x=wxDay();if(x&&st.manual==null&&x.morn<=t-3)chips.push(['ac',`아침 체감 ${Math.round(x.morn)}° · 따뜻하게`]);if(rain())chips.push(['ac',x&&x.cold<=1?'눈·비 소식':'비 소식']);else if(maybeRain())chips.push(['','우산 있으면 챙기기']);else if(w&&st.manual==null)chips.push(['','비 없음'])}
 document.getElementById('v-today').innerHTML=`<div class="mast"><span>${tm?'내일':'오늘'} · ${dd.getMonth()+1}.${String(dd.getDate()).padStart(2,'0')} ${dn}</span><button class="lk" id="dy">${tm?'‹ 오늘 보기':'내일 보기 ›'}</button></div>
-<div class="temp"><b>${w||st.manual!=null?t+'°':'—'}</b><span>${TL[tr]}</span>${lo!=null&&st.manual==null?`<em>${lo}° → ${hi}°</em>`:''}</div>
-<div class="s" style="margin-top:6px">${w||st.manual!=null?(st.manual!=null?'직접 고른 온도':(st.loc?esc(st.loc)+' · ':'')+'최저·최고 중간 온도'):st.wxMsg}</div>
+<div class="temp"><b>${w||st.manual!=null?t+'°':'—'}</b><span>${wlab(t)}</span>${lo!=null&&st.manual==null?`<em>${lo}° → ${hi}°</em>`:''}</div>
+<div class="s" style="margin-top:6px">${w||st.manual!=null?(st.manual!=null?'직접 고른 온도':(st.loc?esc(st.loc)+' · ':'')+(wxDay()?'밖에 있는 시간 체감 기준':'최저·최고 중간 온도')):st.wxMsg}</div>
 <div class="chips">${chips.map(([c,x])=>`<span class="${c}">${esc(x)}</span>`).join('')}</div>
 <div class="row" style="margin:16px 0 0">${[[0,'기본'],[1,'고급스럽게']].map(([k,v])=>`<button data-lx="${k}" class="${+st.lux===k?'on':''}">${v}</button>`).join('')}</div>
 <h2><span>${tm?'내일 입을 것':'오늘 입을 것'}</span><span>${os.length?String(i+1).padStart(2,'0')+' / '+String(os.length).padStart(2,'0'):''}</span></h2>
@@ -197,7 +205,7 @@ ${bkDue()?'<button class="lk" id="bkgo" style="margin:4px auto 0;color:var(--ac)
 ${st.sheet?`<div class="dim" id="dim"></div><div class="sheet"><div class="sh-h"><b>조건 바꾸기</b><button class="lk" id="rs0">처음대로</button></div>
 <div class="l">언제 입을 옷</div><div class="row">${[['today','오늘'],['tomorrow','내일']].map(([k,v])=>`<button data-d="${k}" class="${st.day===k?'on':''}">${v}</button>`).join('')}</div>
 <div class="l">하의</div><div class="hs"><button data-b="auto" class="${st.bottom==='auto'?'on':''}">알아서</button>${bots.map(b=>`<button data-b="${b.id}" class="${st.bottom===b.id?'on':''}">${dot(b.color)}${esc(b.name)}</button>`).join('')}</div>
-<div class="l">온도</div><div class="row"><button data-m="live" class="${st.manual==null?'on':''}" style="flex-basis:100%">날씨대로${w?` (${Math.round(((tm?w.tm.mn:w.mn)+(tm?w.tm.mx:w.mx))/2)}° ${TL[tier(Math.round(((tm?w.tm.mn:w.mn)+(tm?w.tm.mx:w.mx))/2))]})`:''}</button>${TL.map((x,k)=>`<button data-m="${k}" class="${st.manual!=null&&tier(st.manual)===k?'on':''}">${x}</button>`).join('')}</div>
+<div class="l">온도</div><div class="row"><button data-m="live" class="${st.manual==null?'on':''}" style="flex-basis:100%">날씨대로${w?` (${liveTemp()}° ${wlab(liveTemp())})`:''}</button>${TL.map((x,k)=>`<button data-m="${k}" class="${st.manual!=null&&tier(st.manual)===k?'on':''}">${x}</button>`).join('')}</div>
 <button id="cl" class="pri" style="width:100%;justify-content:center;margin-top:16px">이 조건으로 보기</button></div>`:''}`;
 const go=()=>{st.idx=0;vToday()};
 document.getElementById('dy').onclick=()=>{st.day=tm?'today':'tomorrow';go()};
@@ -374,8 +382,8 @@ ${L.length?L.map((s,i)=>`<div class="c"><div class="i">${dot(s[0])}<span style="
 <h2>얼굴 근처에선 피할 색</h2><div class="c s">블랙, 버건디, 브라운, 카키, 그린, 머스타드는 상의로 살 땐 이너 레이어드가 필요해요. 하의나 신발은 괜찮아요.</div>`;ckBind();fitBind()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
 ['today','closet','shop'].forEach(t=>document.getElementById('v-'+t).hidden=t!==b.dataset.t);({today:vToday,closet:vCloset,shop:vShop})[b.dataset.t]()});
-async function loadWx(lat,lon,label){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=2`);const j=await r.json();
-st.wx={t:j.current.temperature_2m,a:j.current.apparent_temperature,code:j.current.weather_code,mn:j.daily.temperature_2m_min[0],mx:j.daily.temperature_2m_max[0],pp:j.daily.precipitation_probability_max[0]||0,tm:{mn:j.daily.temperature_2m_min[1],mx:j.daily.temperature_2m_max[1],pp:j.daily.precipitation_probability_max[1]||0,code:j.daily.weather_code[1]}};st.loc=label;st.wxAt=Date.now()}catch(e){st.wxMsg='날씨를 못 불러왔어요. 아래에서 직접 골라 주세요'}vToday()}
+async function loadWx(lat,lon,label){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation&timezone=auto&forecast_days=2`);const j=await r.json();
+st.wx={h:j.hourly?{time:j.hourly.time,t:j.hourly.temperature_2m,ap:j.hourly.apparent_temperature,pp:j.hourly.precipitation_probability,pr:j.hourly.precipitation}:null,dcode:j.daily.weather_code[0],t:j.current.temperature_2m,a:j.current.apparent_temperature,code:j.current.weather_code,mn:j.daily.temperature_2m_min[0],mx:j.daily.temperature_2m_max[0],pp:j.daily.precipitation_probability_max[0]||0,tm:{mn:j.daily.temperature_2m_min[1],mx:j.daily.temperature_2m_max[1],pp:j.daily.precipitation_probability_max[1]||0,code:j.daily.weather_code[1]}};st.loc=label;st.wxAt=Date.now()}catch(e){st.wxMsg='날씨를 못 불러왔어요. 아래에서 직접 골라 주세요'}vToday()}
 function getWx(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>loadWx(p.coords.latitude,p.coords.longitude,'현재 위치 날씨'),()=>loadWx(37.5665,126.978,'서울 기준 날씨 (위치 권한 없음)'),{timeout:8000});else loadWx(37.5665,126.978,'서울 기준 날씨')}
 vToday();getWx();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(st.wxAt||0)>10*60*1000){st.day=dayByHour();getWx()}});
