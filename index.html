@@ -80,6 +80,24 @@ const tier=t=>t>=23?0:t>=17?1:t>=11?2:t>=5?3:4;
 const TL=['더움','선선','쌀쌀','추움','한파'],TT=[25,19,13,7,0];
 const TOPK=[['tee','shirt'],['tee','shirt','knit','sweat','hood'],['shirt','knit','sweat','hood'],['knit','sweat','hood','cardi'],['knit','sweat','hood','cardi']];
 const WARM=['brown','khaki','green','mustard'],WARMB=['brown','khaki'];
+// 색 조합 점수: 바탕색(무채색·네이비·데님·베이지) 위에 포인트 색은 1~2개, 위아래 밝기 대비, 웜·쿨 포인트 섞지 않기, 검증된 조합 가산
+const BASE=['white','offwhite','ivory','lightgray','melange','charcoal','black','silver','navy','rawdenim','midwash','lightwash','beige'];
+const FAM={white:'w',offwhite:'w',ivory:'w',lightgray:'g',melange:'g',charcoal:'g',silver:'g',black:'k',navy:'b',rawdenim:'b',midwash:'b',lightwash:'b',dustyblue:'b',skyblue:'b',beige:'e',mocha:'e',brown:'e',khaki:'o',green:'o',burgundy:'r',dustypink:'r',lavender:'p',mustard:'y'};
+const WARMA=['brown','mocha','khaki','green','mustard','burgundy'],COOLA=['dustyblue','skyblue','lavender','dustypink'];
+const DEN=['rawdenim','midwash','lightwash'],GR=['lightgray','melange','charcoal'],WH=['white','offwhite','ivory'];
+const CLASSIC=[[['navy'],['beige'],'네이비+베이지'],[['navy'],GR,'네이비+그레이'],[WH,['navy'],'화이트+네이비'],[WH,DEN,'화이트+데님'],[['skyblue','dustyblue'],['navy','beige','lightgray','melange','charcoal'],'블루 셔츠·니트 정석'],[GR,['black'],'그레이+블랙'],[GR,DEN,'그레이+데님'],[['burgundy'],[...GR,...DEN,'navy','beige'],'버건디 포인트+차분한 하의'],[['khaki','green'],[...WH,...DEN,'beige','black'],'카키 계열+밝은·데님 하의'],[['brown','mocha'],[...DEN,...WH,'beige'],'브라운+데님·베이지'],[['beige'],[...WH,...DEN,'brown'],'베이지+화이트·데님'],[['black'],[...WH,...GR,'beige'],'블랙+밝은 하의'],[['lavender','dustypink'],[...GR,...DEN,...WH],'파스텔+그레이·데님']];
+const Lv=c=>lab([1,3,5].map(i=>parseInt((P[c]||P.white)[1].slice(i,i+2),16)))[0];
+const classic=(a,b)=>{for(const [x,y,n] of CLASSIC)if(x.includes(a)&&y.includes(b)||x.includes(b)&&y.includes(a))return n;return null};
+function colorScore(o,t,b){let s=0;const why=[],up=o||t,cs=[o,t,b].filter(Boolean).map(x=>x.color);
+const acc=[...new Set(cs.filter(c=>!BASE.includes(c)))];
+if(acc.length===1){s+=.5;why.push('포인트 색 하나라 깔끔해요')}else if(acc.length===2){if(FAM[acc[0]]===FAM[acc[1]]){s+=.5;why.push('비슷한 계열 두 색 (톤온톤)')}else{s-=1;why.push('포인트 색이 둘이라 조금 복잡해요')}}else if(acc.length>2){s-=3;why.push('색이 너무 많아요')}
+if(acc.some(c=>WARMA.includes(c))&&acc.some(c=>COOLA.includes(c))){s-=1.5;why.push('웜톤·쿨톤 포인트가 섞였어요')}
+const dl=Math.abs(Lv(up.color)-Lv(b.color));
+if(dl>=30){s+=1;why.push('위아래 밝기 대비가 또렷해요')}else if(dl<12){if(FAM[up.color]===FAM[b.color]&&up.color!==b.color){s+=.5;why.push('같은 계열 톤온톤')}else if(up.color!==b.color){s-=1;why.push('위아래 밝기가 비슷해 경계가 흐려요')}}
+if(cs.every(c=>Lv(c)<38)){s-=1;why.push('전체가 어두워 무거워 보여요')}
+const cl=classic(t.color,b.color)||(o&&classic(o.color,b.color));if(cl){s+=1;why.unshift(cl+' 정석 조합')}
+if(o&&o.color!==t.color&&classic(o.color,t.color)){s+=.5}
+return{s,why:why.slice(0,2)}}
 function effTemp(){if(st.manual!=null)return st.manual;const w=st.wx;if(!w)return 15;if(st.day==='tomorrow')return Math.round((w.tm.mn+w.tm.mx)/2);return Math.round((w.mn+w.mx)/2)}
 function dayRange(){const w=st.wx;if(st.manual!=null||!w)return 0;const d=st.day==='tomorrow'?w.tm:w;return Math.round(d.mx-d.mn)}
 function rain(){const w=st.wx;if(st.manual!=null||!w)return false;return st.day==='tomorrow'?w.tm.code>=51||w.tm.pp>=50:w.code>=51||w.pp>=50}
@@ -108,7 +126,8 @@ if(t.color===b.color&&!['melange','charcoal'].includes(t.color))sc-=1;
 if(b.kind==='shorts')sc+=1.5;
 // 옆 단추로 통을 바꾸는 바지: 큰 상의엔 모으고, 몸에 맞는 상의엔 펴기
 if(b.name==='그레이 스웨트 팬츠')notes.push(t.kind==='hood'||t.kind==='sweat'?'바지 밑단은 조거나 커브드로 모으기':'바지 밑단은 펴서 와이드로');
-const k=t.id+b.id+(o?o.id:'');sc+=rnd(k)*3;res.push({b,t,o,inner,sh:shoeFor(b,k),sc,notes})}}
+const cc=colorScore(o,t,b);sc+=cc.s*1.5;
+const k=t.id+b.id+(o?o.id:'');sc+=rnd(k)*3;res.push({b,t,o,inner,sh:shoeFor(b,k),sc,notes,cw:cc.why})}}
 res.sort((a,b)=>b.sc-a.sc);const out=[],ub={},used=new Set(),cap=st.bottom==='auto'?2:4;
 const pick=(ok,n=4)=>{for(const r of res){if(out.length>=n)return;const p=r.t.id+r.b.id;if(used.has(p)||(ub[r.b.id]||0)>=cap||!ok(r))continue;used.add(p);ub[r.b.id]=(ub[r.b.id]||0)+1;out.push(r)}};
 const nt=r=>!out.some(x=>x.t.id===r.t.id);
@@ -125,7 +144,7 @@ document.getElementById('v-today').innerHTML=`<div class="mast"><span>${tm?'내�
 <div class="s" style="margin-top:6px">${w||st.manual!=null?(st.manual!=null?'직접 고른 온도':(st.loc?esc(st.loc)+' · ':'')+'최저·최고 중간 온도'):st.wxMsg}</div>
 <div class="chips">${chips.map(([c,x])=>`<span class="${c}">${esc(x)}</span>`).join('')}</div>
 <h2><span>${tm?'내일 입을 것':'오늘 입을 것'}</span><span>${os.length?String(i+1).padStart(2,'0')+' / '+String(os.length).padStart(2,'0'):''}</span></h2>
-${r?`<div class="pick">${row('아우터',r.o)}${row('상의',r.t)}${row('이너',r.inner)}${row('하의',r.b)}${row('신발',r.sh)}</div>${r.notes.length?`<div class="note">${r.notes.map(esc).join(' · ')}</div>`:''}`:'<div class="c s">이 날씨에 맞는 조합이 없어요. 옷장 탭에서 옷을 추가해 보세요.</div>'}
+${r?`<div class="pick">${row('아우터',r.o)}${row('상의',r.t)}${row('이너',r.inner)}${row('하의',r.b)}${row('신발',r.sh)}</div>${r.cw.length?`<div class="note"><b>색</b> · ${r.cw.map(esc).join(' · ')}</div>`:''}${r.notes.length?`<div class="note">${r.notes.map(esc).join(' · ')}</div>`:''}`:'<div class="c s">이 날씨에 맞는 조합이 없어요. 옷장 탭에서 옷을 추가해 보세요.</div>'}
 <button id="re" class="pri" style="width:100%;justify-content:center;margin-top:20px">다른 조합 보기</button>
 <button class="lk" id="op" style="margin:12px auto 0">하의나 온도 직접 고르기</button>
 ${st.sheet?`<div class="dim" id="dim"></div><div class="sheet"><div class="sh-h"><b>조건 바꾸기</b><button class="lk" id="rs0">처음대로</button></div>
@@ -193,7 +212,7 @@ st.ck={cat:'top',key:null,rgb:null,how:'',txt:'',far:false,pt:null,msg:''};st.ck
 function setCk(rgb,how){const c=st.ck;c.rgb=rgb;c.how=how;c.msg='';if(!rgb){c.key=null;c.msg='옷 색을 찾지 못했어요. 사진에서 옷 부분을 눌러 주세요';return}const n=nearest(rgb,c.cat);c.key=n.k;c.far=n.d>20}
 function judge(k,cat){const tn=P[k][2],face=cat==='top'||cat==='outer',same=W.filter(x=>x.cat===cat&&x.color===k),L=[];
 L.push(!face?(cat==='bottom'?'하의라서 얼굴 색과는 상관없어요':'신발이라 얼굴 색과는 상관없어요'):tn==='g'?'얼굴 근처에 잘 맞는 색이에요 (여름 쿨 뮤트)':tn==='o'?'무난한 색이에요. 얼굴 가까이 입어도 크게 튀지 않아요':cat==='top'?'얼굴 근처에선 피할 색이에요. 흰색·회색 티를 안에 받쳐 입어야 해요':'얼굴 근처에선 피할 색이에요. 안에 밝은 무채색 상의를 입으면 괜찮아요');
-const ng=(t,b)=>t==='black'&&b==='black'||WARM.includes(t)&&WARMB.includes(b);
+const ng=(t,b)=>t==='black'&&b==='black'||WARM.includes(t)&&WARMB.includes(b)||colorScore(null,{color:t},{color:b}).s<=-1;
 const pair=(list,bad,what,verb)=>{const no=list.filter(bad);L.push(`옷장 ${what} ${list.length}벌 중 ${list.length-no.length}벌${verb}`+(no.length?` (안 맞는 것: ${no.map(x=>x.name).join(', ')})`:''))};
 if(cat==='top')pair(W.filter(x=>x.cat==='bottom'),b=>ng(k,b.color),'하의','과 어울려요');
 if(cat==='bottom')pair(W.filter(x=>x.cat==='top'),t=>ng(t.color,k),'상의','과 어울려요');
