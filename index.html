@@ -51,6 +51,9 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 .lk{border:none;background:none;border-radius:0;padding:8px 0;color:var(--sub);font-size:14px;text-decoration:underline;text-decoration-color:var(--bd);text-underline-offset:4px;display:flex;justify-content:center}
 .mast .lk{font-size:13px;color:var(--tx);font-weight:600;text-decoration:none;padding:7px 14px;background:var(--card);border:1px solid var(--bd);border-radius:999px}
 .temp{display:flex;align-items:flex-end;gap:14px;margin:22px 0 0}.temp b{font-family:var(--serif);font-size:104px;font-weight:500;line-height:.8;letter-spacing:-.04em;font-variant-numeric:lining-nums}.temp span{font-size:22px;font-weight:700;letter-spacing:-.03em;padding-bottom:4px}.temp em{margin-left:auto;font-style:normal;font-size:14px;color:var(--sub);padding-bottom:6px}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.chips span{display:inline-flex;align-items:center;gap:5px}
+.temp em{display:flex;flex-direction:column;align-items:flex-end;gap:1px}.temp em .wx{width:40px;height:40px;stroke-width:1.3;color:var(--tx);margin-bottom:6px}.temp em i{font-style:normal;font-size:13px;font-weight:600;color:var(--tx)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;min-height:4px}.chips span{font-size:12px;padding:6px 11px;border-radius:999px;background:var(--well);color:var(--sub)}.chips .ac{background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac);font-weight:600}.chips .on{background:var(--ln);color:var(--bg);font-weight:600}
 .pick{display:flex;flex-direction:column;margin-top:14px;padding:6px 18px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}.pc{display:flex;align-items:center;gap:16px;padding:12px 0}.pc+.pc{border-top:1px solid var(--bd)}
 .big{width:60px;height:60px;flex-shrink:0;border-radius:var(--rs);box-shadow:inset 0 0 0 1px var(--sw)}img.big{object-fit:cover;background:#fff;box-shadow:none;outline:1px solid var(--sw);outline-offset:-1px}.th{width:40px;height:40px;object-fit:cover;flex-shrink:0;background:#fff;border-radius:10px}.pc .l{min-width:0;margin-bottom:2px}.pn{font-size:17px;font-weight:650;letter-spacing:-.025em;line-height:1.3}
@@ -222,16 +225,33 @@ try{for(let tr=0;tr<7;tr++)for(const r of combos(tr,'auto')){if(r.q<1)continue;c
 if(![r.o,r.t,r.b,r.sh,...acc].some(x=>x&&x.id==='__new'))continue;days.add(tr);const k=r.t.id+','+r.b.id;if(found.some(f=>f.k===k))continue;found.push({k,r,tr})}}
 finally{W=W.filter(x=>x.id!=='__new');st.sim=false}found.sort((a,b)=>b.r.q-a.r.q);return{n:found.length,days:[...days].sort(),top:found.slice(0,3)}}
 const row=(l,x)=>x?`<div class="pc">${pic(x,'big')}<div><div class="l">${l}</div><div class="pn">${esc(x.name)}</div></div></div>`:'';
+// 날씨 아이콘: 24px 격자, 같은 굵기 선
+const IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+cloud:'<path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.6 4.5 4.5 0 0 0 7 18.5z"/>',
+partly:'<path d="M8 2.5v1.3M2.5 8h1.3M4.1 4.1l.9.9M11.9 4.1l-.9.9M5.2 10.8A3.2 3.2 0 0 1 10.9 6.9"/><path d="M9.5 20.5h8a3.5 3.5 0 0 0 .5-6.96A4.8 4.8 0 0 0 8.9 12.6 4 4 0 0 0 9.5 20.5z"/>',
+fog:'<path d="M4 8h16M6 12h12M4 16h16M8 20h8"/>',
+rain:'<path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.6 4.5 4.5 0 0 0 7 14.5z"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/>',
+snow:'<path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.6 4.5 4.5 0 0 0 7 14.5z"/><path d="M8 18v.01M12 18.5v.01M16 18v.01M10 21v.01M14 21v.01" stroke-width="2.4"/>',
+storm:'<path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.6 4.5 4.5 0 0 0 7 14.5z"/><path d="M12.5 15l-2 3.2h3l-2 3.3"/>',
+wind:'<path d="M3 9h10.5a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h6"/>',
+umbrella:'<path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5h-17A8.5 8.5 0 0 1 12 3.5zM12 12v6a2 2 0 0 0 4 0"/>',
+flake:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.6 4.6L12 6l2.4-1.4M9.6 19.4L12 18l2.4 1.4"/>',
+therm:'<path d="M10 13.8V5a2 2 0 0 1 4 0v8.8a4 4 0 1 1-4 0z"/><path d="M12 9.5v6.5"/>',
+sunrise:'<path d="M3.5 18.5h17M7.5 18.5a4.5 4.5 0 0 1 9 0M12 4v5M9.5 6.5L12 4l2.5 2.5M5.2 11.7l1.3 1.3M18.8 11.7l-1.3 1.3"/>',
+nodrop:'<path d="M12 3.5s6 6.6 6 10.5a6 6 0 0 1-12 0c0-3.9 6-10.5 6-10.5zM4 4l16 16"/>'};
+const ic=(k,c='ic')=>IC[k]?`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`:'';
+// 예보 코드 → 아이콘·이름 (WMO 코드)
+function cond(c){if(snow())return['snow','눈'];if(c==null)return null;if(c<=1)return['sun','맑음'];if(c===2)return['partly','구름 조금'];if(c===3)return['cloud','흐림'];if(c===45||c===48)return['fog','안개'];if(SNOWC.includes(c))return['snow','눈'];if(c>=95)return['storm','뇌우'];if(c>=51)return['rain','비'];return['cloud','흐림']}
 function vToday(){const t=effTemp(),tr=tier(t),w=st.wx,tm=st.day==='tomorrow';
 const bots=W.filter(x=>x.cat==='bottom'),os=outfits(),i=Math.min(st.idx||0,Math.max(os.length-1,0)),r=os[i];
 const now=new Date(),dd=tm?new Date(now.getTime()+864e5):now,dn='일월화수목금토'[dd.getDay()];
 const lo=w?Math.round(tm?w.tm.mn:w.mn):null,hi=w?Math.round(tm?w.tm.mx:w.mx):null;
-const chips=[];if(st.manual!=null)chips.push(['on','직접 고른 온도']);if(st.bottom!=='auto'){const bb=bots.find(x=>x.id===st.bottom);if(bb)chips.push(['on','하의 '+bb.name])}
-if(dayRange()>=10)chips.push(['ac',`일교차 ${dayRange()}° · 겉옷 챙기기`]);{const x=wxDay();if(x&&st.manual==null&&x.morn<=t-3)chips.push(['ac',`아침 체감 ${Math.round(x.morn)}° · 따뜻하게`]);if(snow())chips.push(['ac','눈 소식 · 미끄럼 주의']);else if(rain())chips.push(['ac',x&&x.cold<=1?'눈·비 소식':'비 소식']);else if(maybeRain())chips.push(['','우산 있으면 챙기기']);else if(w&&st.manual==null)chips.push(['','비 없음']);if(windy())chips.push(['ac',`바람 강함 · 최대 ${Math.round(x.wg||x.ws)}m/s`])}
+const chips=[];if(st.manual!=null)chips.push(['on','직접 고른 온도','therm']);if(st.bottom!=='auto'){const bb=bots.find(x=>x.id===st.bottom);if(bb)chips.push(['on','하의 '+bb.name])}
+if(dayRange()>=10)chips.push(['ac',`일교차 ${dayRange()}° · 겉옷 챙기기`,'therm']);{const x=wxDay();if(x&&st.manual==null&&x.morn<=t-3)chips.push(['ac',`아침 체감 ${Math.round(x.morn)}° · 따뜻하게`,'sunrise']);if(snow())chips.push(['ac','눈 소식 · 미끄럼 주의','flake']);else if(rain())chips.push(['ac',x&&x.cold<=1?'눈·비 소식':'비 소식','umbrella']);else if(maybeRain())chips.push(['','우산 있으면 챙기기','umbrella']);else if(w&&st.manual==null)chips.push(['','비 없음','nodrop']);if(windy())chips.push(['ac',`바람 강함 · 최대 ${Math.round(x.wg||x.ws)}m/s`,'wind'])}
 document.getElementById('v-today').innerHTML=`<div class="mast"><span>${tm?'내일':'오늘'} · ${dd.getMonth()+1}.${String(dd.getDate()).padStart(2,'0')} ${dn}</span><button class="lk" id="dy">${tm?'‹ 오늘 보기':'내일 보기 ›'}</button></div>
-<div class="temp"><b>${w||st.manual!=null?String(t).replace('-','−')+'°':'—'}</b><span>${wlab(t)}</span>${lo!=null&&st.manual==null?`<em>${lo}° → ${hi}°</em>`:''}</div>
+<div class="temp"><b>${w||st.manual!=null?String(t).replace('-','−')+'°':'—'}</b><span>${wlab(t)}</span>${lo!=null&&st.manual==null?(()=>{const cd=cond(tm?w.tm.code:w.dcode);return`<em>${cd?ic(cd[0],'ic wx')+`<i>${cd[1]}</i>`:''}${lo}° → ${hi}°</em>`})():''}</div>
 <div class="s" style="margin-top:6px">${w||st.manual!=null?(st.manual!=null?'직접 고른 온도':(st.loc?esc(st.loc)+' · ':'')+(wxDay()?'밖에 있는 시간 체감 기준':'최저·최고 중간 온도')):st.wxMsg}</div>
-<div class="chips">${chips.map(([c,x])=>`<span class="${c}">${esc(x)}</span>`).join('')}</div>
+<div class="chips">${chips.map(([c,x,k])=>`<span class="${c}">${ic(k)}${esc(x)}</span>`).join('')}</div>
 <div class="seg">${[[0,'기본'],[1,'고급스럽게']].map(([k,v])=>`<button data-lx="${k}" class="${+st.lux===k?'on':''}">${v}</button>`).join('')}</div>
 <h2><span>${tm?'내일 입을 것':'오늘 입을 것'}</span><span>${os.length?String(i+1).padStart(2,'0')+' / '+String(os.length).padStart(2,'0'):''}</span></h2>
 ${r?`<div class="pick">${row('아우터',r.o)}${row('상의',r.t)}${row('이너',r.inner)}${row('하의',r.b)}${row('신발',r.sh)}${r.acc.map(a=>row('액세서리',a)).join('')}</div>${r.cw.length||r.fw.length||r.notes.length?`<div class="note">${[['색',r.cw],['핏',r.fw],['팁',r.notes]].filter(([l,a])=>a.length).map(([l,a])=>`<div class="nl"><b>${l}</b><span>${a.map(esc).join(' · ')}</span></div>`).join('')}</div>`:''}`:'<div class="c s">이 날씨에 맞는 조합이 없어요. 옷장 탭에서 옷을 추가해 보세요.</div>'}
